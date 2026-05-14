@@ -103,6 +103,21 @@ const updateProductReviews = require('./routes/updateProductReviews')
 const likeProductReviews = require('./routes/likeProductReviews')
 const security = require('./lib/insecurity')
 const app = express()
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const method = req.method.toUpperCase()
+  if (['GET', 'HEAD', 'OPTIONS'].includes(method)) return next()
+  const cookieToken = req.cookies?.token
+  if (cookieToken) {
+    const csrfHeader = req.headers['x-requested-with']
+    if (!csrfHeader || csrfHeader !== 'XMLHttpRequest') {
+      // Allow API clients that use Authorization header (not cookie-based)
+      if (!req.headers.authorization) {
+        return res.status(403).json({ error: 'CSRF check failed' })
+      }
+    }
+  }
+  next()
+})
 const server = require('http').Server(app)
 const appConfiguration = require('./routes/appConfiguration')
 const captcha = require('./routes/captcha')
@@ -257,21 +272,21 @@ restoreOverwrittenFilesWithOriginals().then(() => {
 
   // vuln-code-snippet start directoryListingChallenge accessLogDisclosureChallenge
   /* /ftp directory browsing and file download */ // vuln-code-snippet neutral-line directoryListingChallenge
-  app.use('/ftp', serveIndexMiddleware, serveIndex('ftp', { icons: true })) // vuln-code-snippet vuln-line directoryListingChallenge
-  app.use('/ftp(?!/quarantine)/:file', fileServer()) // vuln-code-snippet vuln-line directoryListingChallenge
+  app.use('/ftp', security.isAuthorized(), express.static('ftp')) // vuln-code-snippet vuln-line directoryListingChallenge
+  app.use('/ftp(?!/quarantine)/:file', security.isAuthorized(), fileServer()) // vuln-code-snippet vuln-line directoryListingChallenge
   app.use('/ftp/quarantine/:file', quarantineServer()) // vuln-code-snippet neutral-line directoryListingChallenge
 
-  app.use('/.well-known', serveIndexMiddleware, serveIndex('.well-known', { icons: true, view: 'details' }))
+  // Directory listing removed; individual files still accessible via express.static below
   app.use('/.well-known', express.static('.well-known'))
 
   /* /encryptionkeys directory browsing */
-  app.use('/encryptionkeys', serveIndexMiddleware, serveIndex('encryptionkeys', { icons: true, view: 'details' }))
-  app.use('/encryptionkeys/:file', keyServer())
+  app.use('/encryptionkeys', security.isAuthorized(), security.isAdmin(), (req: Request, res: Response) => res.status(403).json({ error: 'Directory listing disabled' }))
+  app.use('/encryptionkeys/:file', security.isAuthorized(), security.isAdmin(), keyServer())
 
   /* /logs directory browsing */ // vuln-code-snippet neutral-line accessLogDisclosureChallenge
-  app.use('/support/logs', serveIndexMiddleware, serveIndex('logs', { icons: true, view: 'details' })) // vuln-code-snippet vuln-line accessLogDisclosureChallenge
-  app.use('/support/logs', verify.accessControlChallenges()) // vuln-code-snippet hide-line
-  app.use('/support/logs/:file', logFileServer()) // vuln-code-snippet vuln-line accessLogDisclosureChallenge
+  app.use('/support/logs', security.isAuthorized(), security.isAdmin(), serveIndexMiddleware, serveIndex('logs', { icons: true, view: 'details' })) // vuln-code-snippet vuln-line accessLogDisclosureChallenge
+  app.use('/support/logs', security.isAuthorized(), security.isAdmin(), verify.accessControlChallenges()) // vuln-code-snippet hide-line
+  app.use('/support/logs/:file', security.isAuthorized(), security.isAdmin(), logFileServer()) // vuln-code-snippet vuln-line accessLogDisclosureChallenge
 
   /* Swagger documentation for B2B v2 endpoints */
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument))

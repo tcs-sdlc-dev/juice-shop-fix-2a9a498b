@@ -4,7 +4,18 @@ import { safeLoad } from 'js-yaml'
 import logger from '../lib/logger'
 
 export async function loadStaticData (file: string) {
-  const filePath = path.resolve('./data/static/' + file + '.yml')
+  // Allowlist: only permit simple alphanumeric filenames with hyphens/underscores
+  if (!/^[a-zA-Z0-9_-]+$/.test(file)) {
+    logger.error('Invalid file parameter: "' + file + '"')
+    return null
+  }
+  const baseDir = path.resolve('./data/static')
+  const filePath = path.resolve(baseDir, file + '.yml')
+  // Guard: ensure resolved path stays within the intended base directory
+  if (!filePath.startsWith(baseDir + path.sep) && filePath !== baseDir) {
+    logger.error('Path traversal attempt detected for: "' + file + '"')
+    return null
+  }
   return await readFile(filePath, 'utf8')
     .then(safeLoad)
     .catch(() => logger.error('Could not open file: "' + filePath + '"'))

@@ -12,10 +12,20 @@ import { challenges } from '../data/datacache'
 const security = require('../lib/insecurity')
 const safeEval = require('notevil')
 
+
 module.exports = function b2bOrder () {
   return ({ body }: Request, res: Response, next: NextFunction) => {
     if (utils.isChallengeEnabled(challenges.rceChallenge) || utils.isChallengeEnabled(challenges.rceOccupyChallenge)) {
       const orderLinesData = body.orderLinesData || ''
+      if (typeof orderLinesData !== 'string') {
+        res.status(400).json({ error: 'Invalid order data' })
+        return
+      }
+      // Restrict allowed characters to prevent code injection
+      if (!/^[\w\s,.:;\-+*/=()\[\]{}"']*$/.test(orderLinesData)) {
+        res.status(400).json({ error: 'Invalid characters in order data' })
+        return
+      }
       try {
         const sandbox = { safeEval, orderLinesData }
         vm.createContext(sandbox)

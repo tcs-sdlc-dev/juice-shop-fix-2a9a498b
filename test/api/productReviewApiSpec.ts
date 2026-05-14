@@ -17,6 +17,7 @@ const jsonHeader = { 'content-type': 'application/json' }
 const authHeader = { Authorization: `Bearer ${security.authorize()}`, 'content-type': 'application/json' }
 
 describe('/rest/products/:id/reviews', () => {
+  const testUserPassword = process.env.TEST_USER_PASSWORD ?? ''
   const reviewResponseSchema = {
     id: Joi.number(),
     product: Joi.number(),
@@ -108,7 +109,7 @@ describe('/rest/products/reviews', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: testUserPassword
       }
     })
       .expect('status', 200)
@@ -128,7 +129,7 @@ describe('/rest/products/reviews', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: testUserPassword
       }
     })
       .expect('status', 200)

@@ -66,8 +66,21 @@ router.post('/', async (req: Request<Record<string, unknown>, Record<string, unk
 
     res.clearCookie('token')
     if (req.body.layout) {
-      const filePath: string = path.resolve(req.body.layout).toLowerCase()
-      const isForbiddenFile: boolean = (filePath.includes('ftp') || filePath.includes('ctf.key') || filePath.includes('encryptionkeys'))
+      const baseViewsDir = path.resolve('views')
+      const requestedLayout = req.body.layout
+      // Sanitize: only allow alphanumeric characters, hyphens, underscores, and dots (no path separators)
+      if (!/^[a-zA-Z0-9_\-]+$/.test(requestedLayout)) {
+        next(new Error('File access not allowed'))
+        return
+      }
+      const filePath: string = path.resolve(baseViewsDir, requestedLayout)
+      // Ensure the resolved path is within the views directory
+      if (!filePath.startsWith(baseViewsDir + path.sep) && filePath !== baseViewsDir) {
+        next(new Error('File access not allowed'))
+        return
+      }
+      const filePathLower: string = filePath.toLowerCase()
+      const isForbiddenFile: boolean = (filePathLower.includes('ftp') || filePathLower.includes('ctf.key') || filePathLower.includes('encryptionkeys'))
       if (!isForbiddenFile) {
         res.render('dataErasureResult', {
           ...req.body

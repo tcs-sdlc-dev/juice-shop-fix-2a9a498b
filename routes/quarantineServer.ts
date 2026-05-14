@@ -10,11 +10,21 @@ module.exports = function serveQuarantineFiles () {
   return ({ params, query }: Request, res: Response, next: NextFunction) => {
     const file = params.file
 
-    if (!file.includes('/')) {
-      res.sendFile(path.resolve('ftp/quarantine/', file))
-    } else {
+    const safeBasename = path.basename(file)
+    const allowedPattern = /^[a-zA-Z0-9._-]+$/
+    const baseDir = path.resolve('ftp/quarantine')
+    const resolvedPath = path.resolve(baseDir, safeBasename)
+
+    if (
+      !allowedPattern.test(safeBasename) ||
+      !resolvedPath.startsWith(baseDir + path.sep) ||
+      safeBasename.includes('..') ||
+      safeBasename.includes('\0')
+    ) {
       res.status(403)
-      next(new Error('File names cannot contain forward slashes!'))
+      next(new Error('Invalid file name.'))
+      return
     }
+    res.sendFile(resolvedPath)
   }
 }

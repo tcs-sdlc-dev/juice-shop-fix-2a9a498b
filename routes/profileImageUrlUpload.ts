@@ -15,8 +15,26 @@ const request = require('request')
 module.exports = function profileImageUrlUpload () {
   return (req: Request, res: Response, next: NextFunction) => {
     if (req.body.imageUrl !== undefined) {
-      const url = req.body.imageUrl
-      if (url.match(/(.)*solve\/challenges\/server-side(.)*/) !== null) req.app.locals.abused_ssrf_bug = true
+      const url: string = req.body.imageUrl
+      // SSRF prevention: validate scheme and hostname
+      let parsedUrl: URL
+      try {
+        parsedUrl = new URL(url)
+      } catch {
+        res.status(400).json({ error: 'Invalid URL' })
+        return
+      }
+      const ALLOWED_SCHEMES = ['https:']
+      const ALLOWED_HOSTS = ['i.imgur.com', 'upload.wikimedia.org'] // extend as needed
+      const BLOCKED_PATTERNS = /^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.|127\.|169\.254\.|::1)/
+      if (
+        !ALLOWED_SCHEMES.includes(parsedUrl.protocol) ||
+        !ALLOWED_HOSTS.includes(parsedUrl.hostname) ||
+        BLOCKED_PATTERNS.test(parsedUrl.hostname)
+      ) {
+        res.status(400).json({ error: 'URL not permitted' })
+        return
+      }
       const loggedInUser = security.authenticatedUsers.get(req.cookies.token)
       if (loggedInUser) {
         const imageRequest = request

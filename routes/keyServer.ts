@@ -9,12 +9,22 @@ import { type Request, type Response, type NextFunction } from 'express'
 module.exports = function serveKeyFiles () {
   return ({ params }: Request, res: Response, next: NextFunction) => {
     const file = params.file
+    const baseDir = path.resolve('encryptionkeys')
+    const resolvedPath = path.resolve(baseDir, file)
 
-    if (!file.includes('/')) {
-      res.sendFile(path.resolve('encryptionkeys/', file))
-    } else {
+    if (!resolvedPath.startsWith(baseDir + path.sep) && resolvedPath !== baseDir) {
       res.status(403)
-      next(new Error('File names cannot contain forward slashes!'))
+      next(new Error('Illegal file access detected!'))
+      return
     }
+
+    const allowedExtensions = ['.pem', '.key', '.pub', '.crt']
+    if (!allowedExtensions.includes(path.extname(file).toLowerCase())) {
+      res.status(403)
+      next(new Error('File type not permitted!'))
+      return
+    }
+
+    res.sendFile(resolvedPath)
   }
 }

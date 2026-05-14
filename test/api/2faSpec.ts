@@ -101,7 +101,8 @@ describe('/rest/2fa/verify', () => {
       type: 'password_valid_needs_second_factor_token'
     })
 
-    const totpToken = otplib.authenticator.generate('IFTXE3SPOEYVURT2MRYGI52TKJ4HC3KH')
+    const totpToken = otplib.authenticator.generate(process.env.TEST_WURSTBROT_TOTP_SECRET ?? '')
+
 
     // @ts-expect-error FIXME promise return handling broken
     await frisby.post(REST_URL + '/2fa/verify', {
@@ -148,7 +149,8 @@ describe('/rest/2fa/verify', () => {
       type: 'password_valid_needs_second_factor_token'
     }, 'this_surly_isnt_the_right_key')
 
-    const totpToken = otplib.authenticator.generate('IFTXE3SPOEYVURT2MRYGI52TKJ4HC3KH')
+    const totpToken = otplib.authenticator.generate(process.env.TEST_WURSTBROT_TOTP_SECRET ?? '')
+
 
     // @ts-expect-error FIXME promise return handling broken
     await frisby.post(REST_URL + '/2fa/verify', {
@@ -166,8 +168,9 @@ describe('/rest/2fa/status', () => {
   it('GET should indicate 2fa is setup for 2fa enabled users', async () => {
     const { token } = await login({
       email: `wurstbrot@${config.get<string>('application.domain')}`,
-      password: 'EinBelegtesBrotMitSchinkenSCHINKEN!',
-      totpSecret: 'IFTXE3SPOEYVURT2MRYGI52TKJ4HC3KH'
+      password: process.env.TEST_WURSTBROT_PASSWORD ?? '',
+      totpSecret: process.env.TEST_WURSTBROT_TOTP_SECRET ?? ''
+
     })
 
     // @ts-expect-error FIXME promise return handling broken
@@ -361,8 +364,9 @@ describe('/rest/2fa/setup', () => {
 
   it('POST should fail if the account has already set up 2fa', async () => {
     const email = `wurstbrot@${config.get<string>('application.domain')}`
-    const password = 'EinBelegtesBrotMitSchinkenSCHINKEN!'
-    const totpSecret = 'IFTXE3SPOEYVURT2MRYGI52TKJ4HC3KH'
+    const password = process.env.TEST_WURSTBROT_PASSWORD ?? ''
+    const totpSecret = process.env.TEST_WURSTBROT_TOTP_SECRET ?? ''
+
 
     const { token } = await login({ email, password, totpSecret })
 
