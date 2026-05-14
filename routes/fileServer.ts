@@ -15,22 +15,31 @@ module.exports = function servePublicFiles () {
   return ({ params, query }: Request, res: Response, next: NextFunction) => {
     const file = params.file
 
-    if (!file.includes('/')) {
-      verify(file, res, next)
-    } else {
+    const sanitizedFile = security.cutOffPoisonNullByte(file)
+    if (sanitizedFile.includes('/') || sanitizedFile.includes('\\') || sanitizedFile.includes('..')) {
       res.status(403)
-      next(new Error('File names cannot contain forward slashes!'))
+      next(new Error('Illegal characters in filename!'))
+      return
     }
+    verify(sanitizedFile, res, next)
   }
 
   function verify (file: string, res: Response, next: NextFunction) {
     if (file && (endsWithAllowlistedFileType(file) || (file === 'incident-support.kdbx'))) {
-      file = security.cutOffPoisonNullByte(file)
+      // file is already null-byte-stripped and validated by the caller
+      const safeBasename = path.basename(file)
+      const resolvedPath = path.resolve('ftp', safeBasename)
+      const ftpDir = path.resolve('ftp') + path.sep
+      if (!resolvedPath.startsWith(ftpDir) && resolvedPath !== path.resolve('ftp')) {
+        res.status(403)
+        next(new Error('Access to this file is not allowed!'))
+        return
+      }
 
       challengeUtils.solveIf(challenges.directoryListingChallenge, () => { return file.toLowerCase() === 'acquisitions.md' })
       verifySuccessfulPoisonNullByteExploit(file)
 
-      res.sendFile(path.resolve('ftp/', file))
+      res.sendFile(resolvedPath)
     } else {
       res.status(403)
       next(new Error('Only .md and .pdf files are allowed!'))

@@ -3,12 +3,26 @@ import { readFile } from 'fs/promises'
 import { safeLoad } from 'js-yaml'
 import logger from '../lib/logger'
 
+const STATIC_DATA_BASE = path.resolve('./data/static')
+const ALLOWED_FILES = new Set(['users', 'products', 'challenges', 'languages', 'memories', 'ctf', 'complaints', 'deliveries', 'securityQuestions'])
+
 export async function loadStaticData (file: string) {
-  const filePath = path.resolve('./data/static/' + file + '.yml')
+  // Allowlist check
+  if (!ALLOWED_FILES.has(file)) {
+    throw new Error(`loadStaticData: disallowed file name '${file}'`)
+  }
+  // Strip directory components as defense-in-depth
+  const safeFile = path.basename(file)
+  const filePath = path.resolve(STATIC_DATA_BASE, safeFile + '.yml')
+  // Post-resolution path traversal guard
+  if (!filePath.startsWith(STATIC_DATA_BASE + path.sep)) {
+    throw new Error(`loadStaticData: path traversal detected for '${file}'`)
+  }
   return await readFile(filePath, 'utf8')
     .then(safeLoad)
     .catch(() => logger.error('Could not open file: "' + filePath + '"'))
 }
+
 
 export interface StaticUser {
   email: string

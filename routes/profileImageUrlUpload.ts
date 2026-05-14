@@ -9,6 +9,7 @@ import logger from '../lib/logger'
 
 import { UserModel } from '../models/user'
 import * as utils from '../lib/utils'
+import { URL } from 'url'
 const security = require('../lib/insecurity')
 const request = require('request')
 
@@ -17,6 +18,31 @@ module.exports = function profileImageUrlUpload () {
     if (req.body.imageUrl !== undefined) {
       const url = req.body.imageUrl
       if (url.match(/(.)*solve\/challenges\/server-side(.)*/) !== null) req.app.locals.abused_ssrf_bug = true
+
+      // SSRF prevention: validate URL scheme and block internal/private addresses
+      let parsedUrl: URL
+      try {
+        parsedUrl = new URL(url)
+      } catch {
+        res.status(400).json({ error: 'Invalid URL.' })
+        return
+      }
+
+      const allowedSchemes = ['http:', 'https:']
+      if (!allowedSchemes.includes(parsedUrl.protocol)) {
+        res.status(400).json({ error: 'URL scheme not allowed.' })
+        return
+      }
+
+      // Block private/internal IP ranges and cloud metadata endpoints
+      const blockedHostnames = ['localhost', '127.0.0.1', '0.0.0.0', '169.254.169.254', '::1']
+      const blockedPatterns = [/^10\./, /^172\.(1[6-9]|2[0-9]|3[01])\./, /^192\.168\./]
+      const hostname = parsedUrl.hostname
+      if (blockedHostnames.includes(hostname) || blockedPatterns.some(p => p.test(hostname))) {
+        res.status(400).json({ error: 'URL points to a blocked address.' })
+        return
+      }
+
       const loggedInUser = security.authenticatedUsers.get(req.cookies.token)
       if (loggedInUser) {
         const imageRequest = request

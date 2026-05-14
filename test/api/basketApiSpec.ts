@@ -97,8 +97,8 @@ describe('/rest/basket/:id', () => {
     return frisby.post(REST_URL + '/user/login', {
       headers: jsonHeader,
       body: {
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: process.env.TEST_ADMIN_EMAIL ?? '',
+        password: process.env.TEST_ADMIN_PASSWORD ?? ''
       }
     })
       .expect('status', 200)

@@ -65,24 +65,25 @@ router.post('/', async (req: Request<Record<string, unknown>, Record<string, unk
     })
 
     res.clearCookie('token')
+    const ALLOWED_LAYOUTS: Record<string, string> = {
+      default: 'dataErasureResult',
+      confirmation: 'dataErasureConfirmation'
+      // add other permitted layouts here
+    }
     if (req.body.layout) {
-      const filePath: string = path.resolve(req.body.layout).toLowerCase()
-      const isForbiddenFile: boolean = (filePath.includes('ftp') || filePath.includes('ctf.key') || filePath.includes('encryptionkeys'))
-      if (!isForbiddenFile) {
-        res.render('dataErasureResult', {
-          ...req.body
-        }, (error, html) => {
-          if (!html || error) {
-            next(new Error(error.message))
-          } else {
-            const sendlfrResponse: string = html.slice(0, 100) + '......'
-            res.send(sendlfrResponse)
-            challengeUtils.solveIf(challenges.lfrChallenge, () => { return true })
-          }
-        })
-      } else {
-        next(new Error('File access not allowed'))
+      const layoutKey = String(req.body.layout)
+      const templateName = ALLOWED_LAYOUTS[layoutKey]
+      if (!templateName) {
+        res.status(400).json({ error: 'Invalid layout specified' })
+        return
       }
+      res.render(templateName, {}, (error, html) => {
+        if (!html || error) {
+          next(new Error(error?.message ?? 'Render error'))
+        } else {
+          res.send(html)
+        }
+      })
     } else {
       res.render('dataErasureResult', {
         ...req.body

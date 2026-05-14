@@ -8,13 +8,15 @@ import { type Request, type Response, type NextFunction } from 'express'
 
 module.exports = function serveQuarantineFiles () {
   return ({ params, query }: Request, res: Response, next: NextFunction) => {
-    const file = params.file
+    const file = path.basename(params.file)
+    const quarantineDir = path.resolve('ftp/quarantine')
+    const resolvedPath = path.resolve(quarantineDir, file)
 
-    if (!file.includes('/')) {
-      res.sendFile(path.resolve('ftp/quarantine/', file))
-    } else {
+    if (!resolvedPath.startsWith(quarantineDir + path.sep) && resolvedPath !== quarantineDir) {
       res.status(403)
-      next(new Error('File names cannot contain forward slashes!'))
+      next(new Error('Illegal file access detected!'))
+      return
     }
+    res.sendFile(resolvedPath)
   }
 }

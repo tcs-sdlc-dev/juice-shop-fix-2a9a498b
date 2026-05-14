@@ -9,12 +9,29 @@ import { type Request, type Response, type NextFunction } from 'express'
 module.exports = function serveLogFiles () {
   return ({ params }: Request, res: Response, next: NextFunction) => {
     const file = params.file
+    const baseDir = path.resolve('logs')
 
-    if (!file.includes('/')) {
-      res.sendFile(path.resolve('logs/', file))
-    } else {
+    if (!file || file.includes('/') || file.includes('\\') || file.includes('..') || file.includes('\0')) {
       res.status(403)
-      next(new Error('File names cannot contain forward slashes!'))
+      next(new Error('Invalid file name.'))
+      return
     }
+
+    const allowedExtensions = ['.log', '.txt']
+    if (!allowedExtensions.includes(path.extname(file).toLowerCase())) {
+      res.status(403)
+      next(new Error('Invalid file type.'))
+      return
+    }
+
+    const resolvedPath = path.resolve(baseDir, file)
+
+    if (!resolvedPath.startsWith(baseDir + path.sep) && resolvedPath !== baseDir) {
+      res.status(403)
+      next(new Error('Access denied.'))
+      return
+    }
+
+    res.sendFile(resolvedPath)
   }
 }

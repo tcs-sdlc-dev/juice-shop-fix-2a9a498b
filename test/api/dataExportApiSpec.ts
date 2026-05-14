@@ -10,6 +10,8 @@ import path from 'path'
 
 const fs = require('fs')
 
+const TEST_PASSWORD = process.env.TEST_USER_PASSWORD ?? (() => { throw new Error('TEST_USER_PASSWORD env var is not set') })()
+
 const jsonHeader = { 'content-type': 'application/json' }
 const REST_URL = 'http://localhost:3000/rest'
 
@@ -19,7 +21,7 @@ describe('/rest/user/data-export', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: TEST_PASSWORD
       }
     })
       .expect('status', 200)
@@ -46,7 +48,7 @@ describe('/rest/user/data-export', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: TEST_PASSWORD
       }
     })
       .expect('status', 200)
@@ -75,7 +77,7 @@ describe('/rest/user/data-export', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: TEST_PASSWORD
       }
     })
       .expect('status', 200)
