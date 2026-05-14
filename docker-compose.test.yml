@@ -7,3 +7,12 @@ services:
   app:
     image: bkimminich/juice-shop:latest-amd64
     build: ./
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+

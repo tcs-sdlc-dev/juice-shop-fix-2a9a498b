@@ -17,6 +17,23 @@ module.exports = function profileImageUrlUpload () {
     if (req.body.imageUrl !== undefined) {
       const url = req.body.imageUrl
       if (url.match(/(.)*solve\/challenges\/server-side(.)*/) !== null) req.app.locals.abused_ssrf_bug = true
+      // SSRF prevention: validate URL scheme and block private/internal addresses
+      let parsedUrl: URL
+      try {
+        parsedUrl = new URL(url)
+      } catch {
+        res.status(400).json({ error: 'Invalid URL.' })
+        return
+      }
+      if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+        res.status(400).json({ error: 'URL scheme not allowed.' })
+        return
+      }
+      const blockedHostPatterns = /^(localhost|127\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.|169\.254\.)/i
+      if (blockedHostPatterns.test(parsedUrl.hostname)) {
+        res.status(400).json({ error: 'URL host not allowed.' })
+        return
+      }
       const loggedInUser = security.authenticatedUsers.get(req.cookies.token)
       if (loggedInUser) {
         const imageRequest = request

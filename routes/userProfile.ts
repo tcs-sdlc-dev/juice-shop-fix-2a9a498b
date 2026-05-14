@@ -28,23 +28,10 @@ module.exports = function getUserProfile () {
           let username = user?.username
           if (username?.match(/#{(.*)}/) !== null && utils.isChallengeEnabled(challenges.usernameXssChallenge)) {
             req.app.locals.abused_ssti_bug = true
-            const code = username?.substring(2, username.length - 1)
-            try {
-              if (!code) {
-                throw new Error('Username is null')
-              }
-              username = eval(code) // eslint-disable-line no-eval
-            } catch (err) {
-              username = '\\' + username
-            }
-          } else {
-            username = '\\' + username
           }
+          // Always treat username as plain text — never execute it
+          const encodedUsername = entities.encode(username ?? '')
           const theme = themes[config.get<string>('application.theme')]
-          if (username) {
-            template = template.replace(/_username_/g, username)
-          }
-          template = template.replace(/_emailHash_/g, security.hash(user?.email))
           template = template.replace(/_title_/g, entities.encode(config.get<string>('application.name')))
           template = template.replace(/_favicon_/g, favicon())
           template = template.replace(/_bgColor_/g, theme.bgColor)
@@ -56,13 +43,18 @@ module.exports = function getUserProfile () {
           const fn = pug.compile(template)
           const CSP = `img-src 'self' ${user?.profileImage}; script-src 'self' 'unsafe-eval' https://code.getmdl.io http://ajax.googleapis.com`
           // @ts-expect-error FIXME type issue with string vs. undefined for username
-          challengeUtils.solveIf(challenges.usernameXssChallenge, () => { return user?.profileImage.match(/;[ ]*script-src(.)*'unsafe-inline'/g) !== null && utils.contains(username, '<script>alert(`xss`)</script>') })
+          challengeUtils.solveIf(challenges.usernameXssChallenge, () => { return user?.profileImage.match(/;[ ]*script-src(.)*'unsafe-inline'/g) !== null && utils.contains(encodedUsername, '<script>alert(`xss`)</script>') })
 
           res.set({
             'Content-Security-Policy': CSP
           })
 
-          res.send(fn(user))
+          const locals = {
+            ...user,
+            username: encodedUsername,
+            emailHash: security.hash(user?.email)
+          }
+          res.send(fn(locals))
         }).catch((error: Error) => {
           next(error)
         })

@@ -8,13 +8,22 @@ import { type Request, type Response, type NextFunction } from 'express'
 
 module.exports = function serveKeyFiles () {
   return ({ params }: Request, res: Response, next: NextFunction) => {
-    const file = params.file
+    const file = path.basename(params.file)  // strip all directory components
+    const baseDir = path.resolve('encryptionkeys')
+    const resolvedPath = path.resolve(baseDir, file)
 
-    if (!file.includes('/')) {
-      res.sendFile(path.resolve('encryptionkeys/', file))
+    // Containment check: ensure resolved path is within baseDir
+    if (
+      !file.includes('/') &&
+      !file.includes('\\') &&
+      !file.includes('\0') &&
+      !file.includes('..') &&
+      resolvedPath.startsWith(baseDir + path.sep)
+    ) {
+      res.sendFile(resolvedPath)
     } else {
       res.status(403)
-      next(new Error('File names cannot contain forward slashes!'))
+      next(new Error('Invalid file name.'))
     }
   }
 }

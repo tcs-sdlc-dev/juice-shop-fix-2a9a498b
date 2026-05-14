@@ -66,7 +66,14 @@ exports.promotionVideo = () => {
       template = template.replace(/_primDark_/g, theme.primDark)
       const fn = pug.compile(template)
       let compiledTemplate = fn()
-      compiledTemplate = compiledTemplate.replace('<script id="subtitle"></script>', '<script id="subtitle" type="text/vtt" data-label="English" data-lang="en">' + subs + '</script>')
+      const safeSubs = subs
+        .replace(/&/g, '\u0026')
+        .replace(/</g, '\u003c')
+        .replace(/>/g, '\u003e')
+      compiledTemplate = compiledTemplate.replace(
+        '<script id="subtitle"></script>',
+        `<script id="subtitle" type="text/vtt" data-label="English" data-lang="en">${safeSubs}</script>`
+      )
       res.send(compiledTemplate)
     })
   }

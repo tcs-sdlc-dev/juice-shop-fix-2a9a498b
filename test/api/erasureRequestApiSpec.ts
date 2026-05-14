@@ -8,6 +8,9 @@ import frisby = require('frisby')
 const jsonHeader = { 'content-type': 'application/json' }
 const BASE_URL = 'http://localhost:3000'
 const REST_URL = 'http://localhost:3000/rest'
+const TEST_USER_EMAIL = process.env.TEST_USER_EMAIL ?? 'bjoern.kimminich@gmail.com'
+const TEST_USER_PASSWORD = process.env.TEST_USER_PASSWORD
+
 
 describe('/dataerasure', () => {
   it('GET erasure form for logged-in users includes their email and security question', () => {
@@ -33,8 +36,8 @@ describe('/dataerasure', () => {
     return frisby.post(REST_URL + '/user/login', {
       headers: jsonHeader,
       body: {
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: TEST_USER_EMAIL,
+        password: TEST_USER_PASSWORD
       }
     })
       .expect('status', 200)
@@ -60,8 +63,8 @@ describe('/dataerasure', () => {
     return frisby.post(REST_URL + '/user/login', {
       headers: jsonHeader,
       body: {
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: TEST_USER_EMAIL,
+        password: TEST_USER_PASSWORD
       }
     })
       .expect('status', 200)
@@ -76,8 +79,8 @@ describe('/dataerasure', () => {
             return frisby.post(REST_URL + '/user/login', {
               headers: jsonHeader,
               body: {
-                email: 'bjoern.kimminich@gmail.com',
-                password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+                email: TEST_USER_EMAIL,
+                password: TEST_USER_PASSWORD
               }
             })
               .expect('status', 200)
@@ -95,8 +98,8 @@ describe('/dataerasure', () => {
     return frisby.post(REST_URL + '/user/login', {
       headers: jsonHeader,
       body: {
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: TEST_USER_EMAIL,
+        password: TEST_USER_PASSWORD
       }
     })
       .expect('status', 200)
@@ -115,8 +118,8 @@ describe('/dataerasure', () => {
     return frisby.post(REST_URL + '/user/login', {
       headers: jsonHeader,
       body: {
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: TEST_USER_EMAIL,
+        password: TEST_USER_PASSWORD
       }
     })
       .expect('status', 200)
@@ -136,8 +139,8 @@ describe('/dataerasure', () => {
     return frisby.post(REST_URL + '/user/login', {
       headers: jsonHeader,
       body: {
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: TEST_USER_EMAIL,
+        password: TEST_USER_PASSWORD
       }
     })
       .expect('status', 200)
