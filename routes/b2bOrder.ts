@@ -3,34 +3,39 @@
  * SPDX-License-Identifier: MIT
  */
 
-import vm = require('vm')
+
 import { type Request, type Response, type NextFunction } from 'express'
 import challengeUtils = require('../lib/challengeUtils')
 
 import * as utils from '../lib/utils'
 import { challenges } from '../data/datacache'
 const security = require('../lib/insecurity')
-const safeEval = require('notevil')
+import { z } from 'zod'
 
 module.exports = function b2bOrder () {
   return ({ body }: Request, res: Response, next: NextFunction) => {
     if (utils.isChallengeEnabled(challenges.rceChallenge) || utils.isChallengeEnabled(challenges.rceOccupyChallenge)) {
-      const orderLinesData = body.orderLinesData || ''
-      try {
-        const sandbox = { safeEval, orderLinesData }
-        vm.createContext(sandbox)
-        vm.runInContext('safeEval(orderLinesData)', sandbox, { timeout: 2000 })
-        res.json({ cid: body.cid, orderNo: uniqueOrderNumber(), paymentDue: dateTwoWeeksFromNow() })
-      } catch (err) {
-        if (utils.getErrorMessage(err).match(/Script execution timed out.*/) != null) {
-          challengeUtils.solveIf(challenges.rceOccupyChallenge, () => { return true })
-          res.status(503)
-          next(new Error('Sorry, we are temporarily not available! Please try again later.'))
-        } else {
-          challengeUtils.solveIf(challenges.rceChallenge, () => { return utils.getErrorMessage(err) === 'Infinite loop detected - reached max iterations' })
-          next(err)
+      const OrderLineSchema = z.array(z.object({
+        productId: z.number().int().positive(),
+        quantity: z.number().int().positive().max(1000),
+        customerReference: z.string().max(100).optional()
+      }))
+      let rawData = body.orderLinesData
+      if (typeof rawData === 'string') {
+        try {
+          rawData = JSON.parse(rawData)
+        } catch {
+          res.status(400).json({ error: 'Invalid order lines data' })
+          return
         }
       }
+      const parsedOrderLines = OrderLineSchema.safeParse(rawData)
+      if (!parsedOrderLines.success) {
+        res.status(400).json({ error: 'Invalid order lines data' })
+        return
+      }
+      res.json({ cid: body.cid, orderNo: uniqueOrderNumber(), paymentDue: dateTwoWeeksFromNow() })
+    } else {
     } else {
       res.json({ cid: body.cid, orderNo: uniqueOrderNumber(), paymentDue: dateTwoWeeksFromNow() })
     }

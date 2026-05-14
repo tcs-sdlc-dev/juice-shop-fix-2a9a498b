@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: MIT
  */
 import express, { type NextFunction, type Request, type Response } from 'express'
-import path from 'path'
 import { SecurityAnswerModel } from '../models/securityAnswer'
 import { UserModel } from '../models/user'
 import { SecurityQuestionModel } from '../models/securityQuestion'
@@ -50,6 +49,11 @@ interface DataErasureRequestParams {
   securityAnswer: string
 }
 
+// Define an allowlist of permitted layout names
+const ALLOWED_LAYOUTS: Record<string, string> = {
+  default: 'dataErasureResult'
+}
+
 // eslint-disable-next-line @typescript-eslint/no-misused-promises
 router.post('/', async (req: Request<Record<string, unknown>, Record<string, unknown>, DataErasureRequestParams>, res: Response, next: NextFunction): Promise<void> => {
   const loggedInUser = insecurity.authenticatedUsers.get(req.cookies.token)
@@ -65,29 +69,25 @@ router.post('/', async (req: Request<Record<string, unknown>, Record<string, unk
     })
 
     res.clearCookie('token')
-    if (req.body.layout) {
-      const filePath: string = path.resolve(req.body.layout).toLowerCase()
-      const isForbiddenFile: boolean = (filePath.includes('ftp') || filePath.includes('ctf.key') || filePath.includes('encryptionkeys'))
-      if (!isForbiddenFile) {
-        res.render('dataErasureResult', {
-          ...req.body
-        }, (error, html) => {
-          if (!html || error) {
-            next(new Error(error.message))
-          } else {
-            const sendlfrResponse: string = html.slice(0, 100) + '......'
-            res.send(sendlfrResponse)
-            challengeUtils.solveIf(challenges.lfrChallenge, () => { return true })
-          }
-        })
-      } else {
-        next(new Error('File access not allowed'))
-      }
-    } else {
-      res.render('dataErasureResult', {
-        ...req.body
-      })
+
+    const requestedLayout = typeof req.body.layout === 'string' ? req.body.layout : 'default'
+    const templateName = ALLOWED_LAYOUTS[requestedLayout]
+
+    if (!templateName) {
+      next(new Error('Invalid layout specified'))
+      return
     }
+
+    res.render(templateName, {
+      email: loggedInUser.data.email
+    }, (error, html) => {
+      if (!html || error) {
+        next(new Error(error?.message ?? 'Render error'))
+      } else {
+        res.send(html)
+        challengeUtils.solveIf(challenges.lfrChallenge, () => { return false })
+      }
+    })
   } catch (error) {
     next(error)
   }

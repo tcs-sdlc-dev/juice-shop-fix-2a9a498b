@@ -8,6 +8,7 @@ import { expect } from '@jest/globals'
 const Joi = frisby.Joi
 const utils = require('../../lib/utils')
 const security = require('../../lib/insecurity')
+const BJOERN_PASSWORD = process.env.BJOERN_PASSWORD
 
 const API_URL = 'http://localhost:3000/api'
 const REST_URL = 'http://localhost:3000/rest'
@@ -116,7 +117,7 @@ describe('/api/Feedbacks', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: BJOERN_PASSWORD
       }
     })
       .expect('status', 200)
@@ -149,7 +150,7 @@ describe('/api/Feedbacks', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: BJOERN_PASSWORD
       }
     })
       .expect('status', 200)

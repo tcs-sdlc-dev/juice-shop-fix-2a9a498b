@@ -10,6 +10,9 @@ import path from 'path'
 
 const fs = require('fs')
 
+const TEST_USER_EMAIL = 'bjoern.kimminich@gmail.com'
+const TEST_USER_PASSWORD = process.env.TEST_USER_PASSWORD ?? ''
+
 const jsonHeader = { 'content-type': 'application/json' }
 const REST_URL = 'http://localhost:3000/rest'
 
@@ -18,8 +21,8 @@ describe('/rest/user/data-export', () => {
     return frisby.post(REST_URL + '/user/login', {
       headers: jsonHeader,
       body: {
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: TEST_USER_EMAIL,
+        password: TEST_USER_PASSWORD
       }
     })
       .expect('status', 200)
@@ -45,8 +48,8 @@ describe('/rest/user/data-export', () => {
     return frisby.post(REST_URL + '/user/login', {
       headers: jsonHeader,
       body: {
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: TEST_USER_EMAIL,
+        password: TEST_USER_PASSWORD
       }
     })
       .expect('status', 200)
@@ -74,8 +77,8 @@ describe('/rest/user/data-export', () => {
     return frisby.post(REST_URL + '/user/login', {
       headers: jsonHeader,
       body: {
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: TEST_USER_EMAIL,
+        password: TEST_USER_PASSWORD
       }
     })
       .expect('status', 200)

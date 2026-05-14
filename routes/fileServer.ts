@@ -15,7 +15,7 @@ module.exports = function servePublicFiles () {
   return ({ params, query }: Request, res: Response, next: NextFunction) => {
     const file = params.file
 
-    if (!file.includes('/')) {
+    if (!file.includes('/') && !file.includes('\\')) {
       verify(file, res, next)
     } else {
       res.status(403)
@@ -27,10 +27,19 @@ module.exports = function servePublicFiles () {
     if (file && (endsWithAllowlistedFileType(file) || (file === 'incident-support.kdbx'))) {
       file = security.cutOffPoisonNullByte(file)
 
+      // Enforce directory confinement after sanitization
+      const ftpBase = path.resolve('ftp')
+      const resolvedFile = path.resolve(ftpBase, file)
+      if (!resolvedFile.startsWith(ftpBase + path.sep)) {
+        res.status(403)
+        next(new Error('Access to this file is not allowed'))
+        return
+      }
+
       challengeUtils.solveIf(challenges.directoryListingChallenge, () => { return file.toLowerCase() === 'acquisitions.md' })
       verifySuccessfulPoisonNullByteExploit(file)
 
-      res.sendFile(path.resolve('ftp/', file))
+      res.sendFile(resolvedFile)
     } else {
       res.status(403)
       next(new Error('Only .md and .pdf files are allowed!'))

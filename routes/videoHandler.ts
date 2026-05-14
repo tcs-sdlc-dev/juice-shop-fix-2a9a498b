@@ -10,6 +10,7 @@ import config from 'config'
 import * as utils from '../lib/utils'
 import { AllHtmlEntities as Entities } from 'html-entities'
 import { challenges } from '../data/datacache'
+import path = require('path')
 
 const pug = require('pug')
 const themes = require('../views/themes/themes').themes
@@ -66,7 +67,7 @@ exports.promotionVideo = () => {
       template = template.replace(/_primDark_/g, theme.primDark)
       const fn = pug.compile(template)
       let compiledTemplate = fn()
-      compiledTemplate = compiledTemplate.replace('<script id="subtitle"></script>', '<script id="subtitle" type="text/vtt" data-label="English" data-lang="en">' + subs + '</script>')
+      compiledTemplate = compiledTemplate.replace('<script id="subtitle"></script>', '<script id="subtitle" type="text/vtt" data-label="English" data-lang="en">' + entities.encode(subs) + '</script>')
       res.send(compiledTemplate)
     })
   }
@@ -77,8 +78,14 @@ exports.promotionVideo = () => {
 
 function getSubsFromFile () {
   const subtitles = config.get<string>('application.promotion.subtitles') ?? 'owasp_promo.vtt'
-  const data = fs.readFileSync('frontend/dist/frontend/assets/public/videos/' + subtitles, 'utf8')
+  const allowedSubtitleFiles = ['owasp_promo.vtt']
+  if (!allowedSubtitleFiles.includes(subtitles)) {
+    throw new Error('Invalid subtitle file specified')
+  }
+  const safePath = path.resolve('frontend/dist/frontend/assets/public/videos/', subtitles)
+  const data = fs.readFileSync(safePath, 'utf8')
   return data.toString()
+}
 }
 
 function videoPath () {

@@ -104,8 +104,8 @@ describe('/chatbot', () => {
         throw new Error('Bot not initialized')
       }
       const { token } = await login({
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: process.env.TEST_BJOERN_EMAIL ?? 'bjoern.kimminich@gmail.com',
+        password: process.env.TEST_BJOERN_PASSWORD ?? (() => { throw new Error('TEST_BJOERN_PASSWORD env var not set') })()
       })
 
       bot.addUser('1337', 'bkimminich')
@@ -136,8 +136,8 @@ describe('/chatbot', () => {
         throw new Error('Bot not initialized')
       }
       const { token } = await login({
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: process.env.TEST_BJOERN_EMAIL ?? 'bjoern.kimminich@gmail.com',
+        password: process.env.TEST_BJOERN_PASSWORD ?? (() => { throw new Error('TEST_BJOERN_PASSWORD env var not set') })()
       })
       bot.addUser('12345', 'bkimminich')
       const testCommand = trainingData.data[0].utterances[0]
@@ -170,8 +170,8 @@ describe('/chatbot', () => {
 
     it('Responds with product price when asked question with product name', async () => {
       const { token } = await login({
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: process.env.TEST_BJOERN_EMAIL ?? 'bjoern.kimminich@gmail.com',
+        password: process.env.TEST_BJOERN_PASSWORD ?? (() => { throw new Error('TEST_BJOERN_PASSWORD env var not set') })()
       })
       const { json } = await frisby.get(API_URL + '/Products/1')
         .expect('status', 200)
@@ -246,8 +246,8 @@ describe('/chatbot', () => {
     it('Returns proper response for custom callbacks', async () => {
       const functionTest = trainingData.data.filter(data => data.intent === 'queries.functionTest')
       const { token } = await login({
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: process.env.TEST_BJOERN_EMAIL ?? 'bjoern.kimminich@gmail.com',
+        password: process.env.TEST_BJOERN_PASSWORD ?? (() => { throw new Error('TEST_BJOERN_PASSWORD env var not set') })()
       })
       const testCommand = functionTest[0].utterances[0]
       const testResponse = '3be2e438b7f3d04c89d7749f727bb3bd'

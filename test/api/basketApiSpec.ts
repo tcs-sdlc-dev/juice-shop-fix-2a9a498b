@@ -97,8 +97,8 @@ describe('/rest/basket/:id', () => {
     return frisby.post(REST_URL + '/user/login', {
       headers: jsonHeader,
       body: {
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: process.env.TEST_BJOERN_EMAIL ?? 'bjoern.kimminich@gmail.com',
+        password: process.env.TEST_BJOERN_PASSWORD ?? (() => { throw new Error('TEST_BJOERN_PASSWORD env var not set') })()
       }
     })
       .expect('status', 200)

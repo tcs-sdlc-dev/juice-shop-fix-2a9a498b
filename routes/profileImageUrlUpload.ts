@@ -15,12 +15,28 @@ const request = require('request')
 module.exports = function profileImageUrlUpload () {
   return (req: Request, res: Response, next: NextFunction) => {
     if (req.body.imageUrl !== undefined) {
-      const url = req.body.imageUrl
+      const rawUrl: string = req.body.imageUrl
+      // SSRF prevention: validate URL before making server-side request
+      let parsedUrl: URL
+      try {
+        parsedUrl = new URL(rawUrl)
+      } catch {
+        res.status(400).json({ error: 'Invalid URL supplied.' })
+        return
+      }
+      const ALLOWED_SCHEMES = ['https:']
+      const PRIVATE_HOST_PATTERN = /^(localhost|127\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.|169\.254\.|::1)/i
+      if (!ALLOWED_SCHEMES.includes(parsedUrl.protocol) || PRIVATE_HOST_PATTERN.test(parsedUrl.hostname)) {
+        logger.warn(`Blocked SSRF attempt to URL: ${rawUrl} from ${req.socket.remoteAddress}`)
+        res.status(400).json({ error: 'URL not permitted.' })
+        return
+      }
+      const url = rawUrl
       if (url.match(/(.)*solve\/challenges\/server-side(.)*/) !== null) req.app.locals.abused_ssrf_bug = true
       const loggedInUser = security.authenticatedUsers.get(req.cookies.token)
       if (loggedInUser) {
         const imageRequest = request
-          .get(url)
+          .get(url, { followRedirect: false })
           .on('error', function (err: unknown) {
             UserModel.findByPk(loggedInUser.data.id).then(async (user: UserModel | null) => { return await user?.update({ profileImage: url }) }).catch((error: Error) => { next(error) })
             logger.warn(`Error retrieving user profile image: ${utils.getErrorMessage(err)}; using image link directly`)

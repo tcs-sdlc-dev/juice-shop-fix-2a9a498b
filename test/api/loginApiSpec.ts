@@ -12,6 +12,8 @@ const REST_URL = 'http://localhost:3000/rest'
 
 const jsonHeader = { 'content-type': 'application/json' }
 
+const BJOERN_PASSWORD = process.env.BJOERN_PASSWORD
+
 describe('/rest/user/login', () => {
   it('POST login newly created user', () => {
     return frisby.post(API_URL + '/Users', {
@@ -139,7 +141,7 @@ describe('/rest/user/login', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: BJOERN_PASSWORD
       }
     })
       .expect('status', 200)
@@ -242,7 +244,7 @@ describe('/rest/saveLoginIp', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: BJOERN_PASSWORD
       }
     })
       .expect('status', 200)
@@ -263,7 +265,7 @@ describe('/rest/saveLoginIp', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: BJOERN_PASSWORD
       }
     })
       .expect('status', 200)

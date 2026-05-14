@@ -8,6 +8,8 @@ import frisby = require('frisby')
 const jsonHeader = { 'content-type': 'application/json' }
 const BASE_URL = 'http://localhost:3000'
 const REST_URL = 'http://localhost:3000/rest'
+const BJOERN_PASSWORD = process.env.BJOERN_PASSWORD
+
 
 describe('/dataerasure', () => {
   it('GET erasure form for logged-in users includes their email and security question', () => {
@@ -34,7 +36,7 @@ describe('/dataerasure', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: BJOERN_PASSWORD
       }
     })
       .expect('status', 200)
@@ -61,7 +63,7 @@ describe('/dataerasure', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: BJOERN_PASSWORD
       }
     })
       .expect('status', 200)
@@ -77,7 +79,7 @@ describe('/dataerasure', () => {
               headers: jsonHeader,
               body: {
                 email: 'bjoern.kimminich@gmail.com',
-                password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+                password: BJOERN_PASSWORD
               }
             })
               .expect('status', 200)
@@ -96,7 +98,7 @@ describe('/dataerasure', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: BJOERN_PASSWORD
       }
     })
       .expect('status', 200)
@@ -116,7 +118,7 @@ describe('/dataerasure', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: BJOERN_PASSWORD
       }
     })
       .expect('status', 200)
@@ -137,7 +139,7 @@ describe('/dataerasure', () => {
       headers: jsonHeader,
       body: {
         email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        password: BJOERN_PASSWORD
       }
     })
       .expect('status', 200)
